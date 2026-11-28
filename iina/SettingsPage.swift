@@ -150,6 +150,94 @@ class SettingsPage {
 
   let symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 18, weight: .bold)
 
+  private struct SidebarBadgeSpec {
+    let symbols: [String]
+    let topHex: UInt32
+    let bottomHex: UInt32
+    let pointSize: CGFloat
+  }
+
+  private static let sidebarBadgeSpecs: [String: SidebarBadgeSpec] = [
+    "general": SidebarBadgeSpec(symbols: ["gearshape.fill", "gear"], topHex: 0x8E8E93, bottomHex: 0x636366, pointSize: 13),
+    "ui": SidebarBadgeSpec(symbols: ["macwindow"], topHex: 0x5E5CE6, bottomHex: 0x3634A3, pointSize: 12),
+    "video": SidebarBadgeSpec(symbols: ["play.tv.fill", "photo.tv"], topHex: 0xAF52DE, bottomHex: 0x8944AB, pointSize: 11.5),
+    "audio": SidebarBadgeSpec(symbols: ["speaker.wave.2.fill", "waveform"], topHex: 0xFF3B30, bottomHex: 0xD70015, pointSize: 12),
+    "subtitles": SidebarBadgeSpec(symbols: ["captions.bubble.fill", "captions.bubble"], topHex: 0xFF9500, bottomHex: 0xD97700, pointSize: 12),
+    "network": SidebarBadgeSpec(symbols: ["globe"], topHex: 0x0A84FF, bottomHex: 0x0055D4, pointSize: 12.5),
+    "control": SidebarBadgeSpec(symbols: ["computermouse.fill", "computermouse", "command"], topHex: 0x32ADE6, bottomHex: 0x0071A4, pointSize: 12.5),
+    "key.bindings": SidebarBadgeSpec(symbols: ["keyboard.fill", "keyboard"], topHex: 0x6E6E73, bottomHex: 0x48484A, pointSize: 11),
+    "advanced": SidebarBadgeSpec(symbols: ["flask.fill", "flask", "slider.horizontal.3"], topHex: 0x30B0C7, bottomHex: 0x1C7C91, pointSize: 12),
+    "plugin": SidebarBadgeSpec(symbols: ["puzzlepiece.extension.fill", "puzzlepiece.extension", "puzzlepiece.fill", "puzzlepiece"], topHex: 0x34C759, bottomHex: 0x248A3D, pointSize: 12),
+    "utilities": SidebarBadgeSpec(symbols: ["wrench.and.screwdriver.fill", "wrench.and.screwdriver"], topHex: 0x4B7BEC, bottomHex: 0x2D5BE3, pointSize: 11.5),
+  ]
+
+  /// Renders a macOS System Settings-style rounded-square colored badge icon for the sidebar.
+  lazy var sidebarIcon: NSImage = {
+    guard let spec = Self.sidebarBadgeSpecs[identifier] else {
+      return image
+    }
+    return Self.coloredSidebarIcon(
+      spec.symbols,
+      topColor: Self.srgbColor(spec.topHex),
+      bottomColor: Self.srgbColor(spec.bottomHex),
+      pointSize: spec.pointSize
+    )
+  }()
+
+  private static func srgbColor(_ hex: UInt32) -> NSColor {
+    let r = CGFloat((hex >> 16) & 0xFF) / 255.0
+    let g = CGFloat((hex >> 8) & 0xFF) / 255.0
+    let b = CGFloat(hex & 0xFF) / 255.0
+    return NSColor(srgbRed: r, green: g, blue: b, alpha: 1.0)
+  }
+
+  private static func coloredSidebarIcon(
+    _ symbolNames: [String],
+    topColor: NSColor,
+    bottomColor: NSColor,
+    pointSize: CGFloat
+  ) -> NSImage {
+    let canvasSize = NSSize(width: 24, height: 24)
+    let badgeImage = NSImage(size: canvasSize, flipped: false) { _ in
+      let badgeRect = NSRect(x: 1, y: 1, width: 22, height: 22)
+      let path = NSBezierPath(roundedRect: badgeRect, xRadius: 5.5, yRadius: 5.5)
+
+      if let gradient = NSGradient(starting: topColor, ending: bottomColor) {
+        gradient.draw(in: path, angle: -90)
+      } else {
+        topColor.setFill()
+        path.fill()
+      }
+
+      NSGraphicsContext.saveGraphicsState()
+      path.addClip()
+      NSColor.white.withAlphaComponent(0.22).setStroke()
+      path.lineWidth = 1.0
+      path.stroke()
+      NSGraphicsContext.restoreGraphicsState()
+
+      let baseConfig = NSImage.SymbolConfiguration(pointSize: pointSize, weight: .semibold)
+      let config = baseConfig.applying(NSImage.SymbolConfiguration(hierarchicalColor: .white))
+      if let symbol = NSImage.sf(symbolNames, withConfiguration: config) {
+        let finalSymbol = symbol.isTemplate ? symbol.tinted(.white) : symbol
+        let symSize = finalSymbol.size
+        let origin = NSPoint(
+          x: badgeRect.midX - symSize.width / 2,
+          y: badgeRect.midY - symSize.height / 2
+        )
+        finalSymbol.draw(
+          in: NSRect(origin: origin, size: symSize),
+          from: .zero,
+          operation: .sourceOver,
+          fraction: 1.0
+        )
+      }
+      return true
+    }
+    badgeImage.isTemplate = false
+    return badgeImage
+  }
+
   static var corderRadius: CGFloat = {
     if #available(macOS 26, *) {
       12

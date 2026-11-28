@@ -456,7 +456,7 @@ extension SettingsWindow {
       for page in SettingsWindow.default.pages {
         if let entries = dict[page.identifier] {
           entries.forEach { $0.pageTitle = page.title }
-          results.append(SettingsSearch.Entry(pageHeader: page.title, icon: page.image))
+          results.append(SettingsSearch.Entry(pageHeader: page.title, icon: page.sidebarIcon))
           // only show one entry per anchor
           // make sure parent entries displayed before children
           let sorted = Dictionary(grouping: entries, by: \.anchor).values.map { $0.first! }.sorted {
@@ -783,13 +783,16 @@ extension SettingsWindow: NSTableViewDataSource, NSTableViewDelegate {
     textField.font = .systemFont(ofSize: NSFont.systemFontSize, weight: .bold)
     textField.translatesAutoresizingMaskIntoConstraints = false
 
-    let imageView = NSImageView(image: page.image)
+    let icon = page.sidebarIcon
+    let imageView = NSImageView(image: icon)
     imageView.translatesAutoresizingMaskIntoConstraints = false
     imageView.size(width: 24, height: 24)
     if #unavailable(macOS 14) {
       imageView.imageScaling = .scaleProportionallyUpOrDown
     }
-    if #available(macOS 26, *) {
+    if !icon.isTemplate {
+      imageView.contentTintColor = nil
+    } else if #available(macOS 26, *) {
       imageView.contentTintColor = .textColor
     } else {
       imageView.contentTintColor = .controlAccentColor
