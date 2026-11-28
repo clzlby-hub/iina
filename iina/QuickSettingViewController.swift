@@ -12,7 +12,7 @@ fileprivate let ui = UIHelper.shared
 
 
 extension SidebarViewController.TabType {
-  static let layout = SidebarViewController.TabType(0, "layout", .sf("rectangle.3.group.fill", "rectangle.3.group")!)
+  static let layout = SidebarViewController.TabType(0, "layout", .sf("macwindow")!)
   static let video = SidebarViewController.TabType(1, "video", .sf("photo")!)
   static let audio = SidebarViewController.TabType(2, "audio", .sf("waveform")!)
   static let sub = SidebarViewController.TabType(3, "sub", .sf("captions.bubble.fill")!)

@@ -173,7 +173,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, SPUUpdaterDelegate {
   @IBOutlet var updaterController: SPUStandardUpdaterController!
 
   func feedURLString(for updater: SPUUpdater) -> String? {
-    return Preference.bool(for: .receiveBetaUpdate) ? AppData.appcastBetaLink : AppData.appcastLink
+    return nil
   }
 
   // MARK: - App Delegate
@@ -346,6 +346,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, SPUUpdaterDelegate {
     }
 
     // see https://sparkle-project.org/documentation/api-reference/Classes/SPUUpdater.html#/c:objc(cs)SPUUpdater(im)clearFeedURLFromUserDefaults
+    updaterController.updater.automaticallyChecksForUpdates = false
+    updaterController.updater.automaticallyDownloadsUpdates = false
     updaterController.updater.clearFeedURLFromUserDefaults()
 
     // show alpha in color panels
