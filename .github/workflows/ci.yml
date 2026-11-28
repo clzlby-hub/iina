@@ -28,7 +28,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build
-        run: xcodebuild -project iina.xcodeproj ARCHS=arm64 ONLY_ACTIVE_ARCH=NO -scheme iina -derivedDataPath . -configuration Nightly ${{ matrix.deployment_target }}
+        run: xcodebuild -project iina.xcodeproj ARCHS=arm64 ONLY_ACTIVE_ARCH=NO -scheme iina -derivedDataPath . -configuration Release ${{ matrix.deployment_target }}
         env:
           DEVELOPER_DIR: /Applications/Xcode_${{ matrix.xcode }}.app/Contents/Developer
 
@@ -36,9 +36,9 @@ jobs:
         run: |
           dmg_dir="$(mktemp -d)"
           trap 'rm -rf "$dmg_dir"' EXIT
-          ditto Build/Products/Nightly/IINA.app "$dmg_dir/IINA.app"
+          ditto Build/Products/Release/IINA.app "$dmg_dir/IINA.app"
           ln -s /Applications "$dmg_dir/Applications"
-          hdiutil create -volname "IINA Nightly arm64" -srcfolder "$dmg_dir" -ov -format UDZO IINA-arm64.dmg
+          hdiutil create -volname "IINA arm64" -srcfolder "$dmg_dir" -ov -format UDZO IINA-arm64.dmg
 
       - name: Save artifacts
         uses: actions/upload-artifact@v7
